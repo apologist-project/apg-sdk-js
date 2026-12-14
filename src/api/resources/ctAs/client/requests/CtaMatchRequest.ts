@@ -10,8 +10,8 @@ export interface CtaMatchRequest {
     conversation?: string | null;
     client?: string | null;
     device?: string | null;
-    /** ISO language code, or `auto` to detect from the prompt. */
-    language?: string | null;
+    /** Language code, `auto` to detect from the prompt, or a language id. A numeric string is a code. */
+    language?: CtaMatchRequest.Language | null;
     limit?: number | null;
     /** Chat messages in OpenAI format. */
     messages?: ApologistAgent.ChatMessage[] | null;
@@ -19,4 +19,11 @@ export interface CtaMatchRequest {
     user?: string | null;
     /** Flat string key/value pairs substituted into `{key}` placeholders in evaluator prompts run during CTA matching. Not persisted. */
     variables?: Record<string, string | null> | null;
+}
+
+export namespace CtaMatchRequest {
+    /**
+     * Language code, `auto` to detect from the prompt, or a language id. A numeric string is a code.
+     */
+    export type Language = string | number;
 }

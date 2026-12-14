@@ -1,13 +1,15 @@
 {
-  "name": "apologist",
-  "version": "1.4.0",
-  "private": false,
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/apologist-project/apg-sdk-js.git"
-  },
-  "require": {
-    "types": "./dist/cjs/api/resources/chat/exports.d.ts",
+    "name": "apologist",
+    "version": "1.4.4",
+    "private": false,
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/apologist-project/apg-sdk-js.git"
+    },
+    "require": {
+      "types": "./dist/cjs/api/resources/chat/exports.d.ts",
+      "default": "./dist/cjs/api/resources/chat/exports.js"
+    },
     "default": "./dist/cjs/api/resources/chat/exports.js"
   },
   "default": "./dist/cjs/api/resources/chat/exports.js",
