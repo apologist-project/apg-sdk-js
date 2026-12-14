@@ -20,6 +20,7 @@ export interface ListChatCompletionsRequest {
     device_id?: string;
     flagged?: string;
     favorited?: string;
+    /** A 2-letter code, a 3-letter code, or a locale. Matched as the stored tag. */
     language?: string;
     liked?: string;
     session_id?: string;

@@ -117,8 +117,7 @@ describe("ChannelsClient", () => {
             event: "conversation_opened",
             id: 42,
             status: "open",
-            account: { id: 7 },
-            meta: { assignee_type: "User", sender: { id: 55, name: "Pat" } },
+            account: { meta: { assignee_type: "User", sender: { id: 55, name: "Pat" } }, id: 7 },
         };
 
         server
@@ -140,12 +139,12 @@ describe("ChannelsClient", () => {
             status: "open",
             account: {
                 id: 7,
-            },
-            meta: {
-                assignee_type: "User",
-                sender: {
-                    id: 55,
-                    name: "Pat",
+                meta: {
+                    assignee_type: "User",
+                    sender: {
+                        id: 55,
+                        name: "Pat",
+                    },
                 },
             },
         });
@@ -213,6 +212,136 @@ describe("ChannelsClient", () => {
 
         await expect(async () => {
             return await client.channels.receiveChatwootWebhook({
+                channelId: "channelId",
+            });
+        }).rejects.toThrow(ApologistAgent.ServiceUnavailableError);
+    });
+
+    test("getManychatChannelStatus (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ApologistAgentClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { status: "status", channel: "channel", active: true };
+
+        server
+            .mockEndpoint()
+            .get("/channels/id/manychat")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.channels.getManychatChannelStatus({
+            id: "id",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("getManychatChannelStatus (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ApologistAgentClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/channels/id/manychat")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.channels.getManychatChannelStatus({
+                id: "id",
+            });
+        }).rejects.toThrow(ApologistAgent.NotFoundError);
+    });
+
+    test("receiveManychatWebhook (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ApologistAgentClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = { subscriber_id: 123456789, last_input_text: "Hello from Manychat" };
+
+        server
+            .mockEndpoint()
+            .post("/channels/91/manychat")
+            .header("X-Manychat-Webhook-Secret", "manychat-webhook-secret")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .build();
+
+        const response = await client.channels.receiveManychatWebhook({
+            "X-Manychat-Webhook-Secret": "manychat-webhook-secret",
+            channelId: "91",
+            subscriber_id: 123456789,
+            last_input_text: "Hello from Manychat",
+        });
+        expect(response).toEqual(undefined);
+    });
+
+    test("receiveManychatWebhook (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ApologistAgentClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/channels/channelId/manychat")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.channels.receiveManychatWebhook({
+                channelId: "channelId",
+            });
+        }).rejects.toThrow(ApologistAgent.BadRequestError);
+    });
+
+    test("receiveManychatWebhook (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ApologistAgentClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/channels/channelId/manychat")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.channels.receiveManychatWebhook({
+                channelId: "channelId",
+            });
+        }).rejects.toThrow(ApologistAgent.ForbiddenError);
+    });
+
+    test("receiveManychatWebhook (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ApologistAgentClient({ maxRetries: 0, apiKey: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/channels/channelId/manychat")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.channels.receiveManychatWebhook({
                 channelId: "channelId",
             });
         }).rejects.toThrow(ApologistAgent.ServiceUnavailableError);
