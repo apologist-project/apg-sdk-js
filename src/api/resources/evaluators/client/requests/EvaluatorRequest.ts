@@ -32,9 +32,13 @@ export namespace EvaluatorRequest {
      */
     export type Content = string | (string | ApologistAgent.ChatMessage)[];
     export const ReasoningEffort = {
+        None: "none",
+        Minimal: "minimal",
         Low: "low",
         Medium: "medium",
         High: "high",
+        Xhigh: "xhigh",
+        Max: "max",
     } as const;
     export type ReasoningEffort = (typeof ReasoningEffort)[keyof typeof ReasoningEffort];
     export const Verbosity = {

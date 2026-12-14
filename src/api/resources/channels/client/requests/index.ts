@@ -3,6 +3,8 @@ export type { GetChatwootChannelStatusRequest } from "./GetChatwootChannelStatus
 export type { GetDiscordChannelStatusRequest } from "./GetDiscordChannelStatusRequest.js";
 export type { GetInstagramPrivacyPolicyRequest } from "./GetInstagramPrivacyPolicyRequest.js";
 export type { GetLineChannelStatusRequest } from "./GetLineChannelStatusRequest.js";
+export type { GetManychatChannelStatusRequest } from "./GetManychatChannelStatusRequest.js";
+export type { ManychatWebhookPayload } from "./ManychatWebhookPayload.js";
 export type { ReceiveDiscordInteractionRequest } from "./ReceiveDiscordInteractionRequest.js";
 export type { ReceiveFacebookMessageRequest } from "./ReceiveFacebookMessageRequest.js";
 export type { ReceiveLineWebhookRequest } from "./ReceiveLineWebhookRequest.js";

@@ -148,13 +148,13 @@ export class ChannelsClient {
      *         id: 42,
      *         status: "open",
      *         account: {
-     *             id: 7
-     *         },
-     *         meta: {
-     *             assignee_type: "User",
-     *             sender: {
-     *                 id: 55,
-     *                 name: "Pat"
+     *             id: 7,
+     *             meta: {
+     *                 "assignee_type": "User",
+     *                 "sender": {
+     *                     "id": 55,
+     *                     "name": "Pat"
+     *                 }
      *             }
      *         }
      *     })
@@ -232,6 +232,161 @@ export class ChannelsClient {
             _response.rawResponse,
             "POST",
             "/channels/{channelId}/chatwoot",
+        );
+    }
+
+    /**
+     * Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+     *
+     * @param {ApologistAgent.GetManychatChannelStatusRequest} request
+     * @param {ChannelsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link ApologistAgent.NotFoundError}
+     * @throws {@link errors.ApologistAgentError}
+     * @throws {@link errors.ApologistAgentTimeoutError}
+     *
+     * @example
+     *     await client.channels.getManychatChannelStatus({
+     *         id: "id"
+     *     })
+     */
+    public getManychatChannelStatus(
+        request: ApologistAgent.GetManychatChannelStatusRequest,
+        requestOptions?: ChannelsClient.RequestOptions,
+    ): core.HttpResponsePromise<ApologistAgent.GetManychatChannelStatusResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getManychatChannelStatus(request, requestOptions));
+    }
+
+    private async __getManychatChannelStatus(
+        request: ApologistAgent.GetManychatChannelStatusRequest,
+        requestOptions?: ChannelsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<ApologistAgent.GetManychatChannelStatusResponse>> {
+        const { id } = request;
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(this._options?.headers, requestOptions?.headers);
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.ApologistAgentEnvironment.Default,
+                `channels/${core.url.encodePathParam(id)}/manychat`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as ApologistAgent.GetManychatChannelStatusResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 404:
+                    throw new ApologistAgent.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.ApologistAgentError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/channels/{id}/manychat");
+    }
+
+    /**
+     * Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with `X-Manychat-Webhook-Secret` when a webhook secret is configured. Otherwise the webhook URL must include an `api_key`. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+     *
+     * @param {ApologistAgent.ManychatWebhookPayload} request
+     * @param {ChannelsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link ApologistAgent.BadRequestError}
+     * @throws {@link ApologistAgent.ForbiddenError}
+     * @throws {@link ApologistAgent.ServiceUnavailableError}
+     * @throws {@link errors.ApologistAgentError}
+     * @throws {@link errors.ApologistAgentTimeoutError}
+     *
+     * @example
+     *     await client.channels.receiveManychatWebhook({
+     *         "X-Manychat-Webhook-Secret": "manychat-webhook-secret",
+     *         channelId: "91",
+     *         subscriber_id: 123456789,
+     *         last_input_text: "Hello from Manychat"
+     *     })
+     */
+    public receiveManychatWebhook(
+        request: ApologistAgent.ManychatWebhookPayload,
+        requestOptions?: ChannelsClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__receiveManychatWebhook(request, requestOptions));
+    }
+
+    private async __receiveManychatWebhook(
+        request: ApologistAgent.ManychatWebhookPayload,
+        requestOptions?: ChannelsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const { channelId, "X-Manychat-Webhook-Secret": manychatWebhookSecret, ..._body } = request;
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ "X-Manychat-Webhook-Secret": manychatWebhookSecret }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.ApologistAgentEnvironment.Default,
+                `channels/${core.url.encodePathParam(channelId)}/manychat`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new ApologistAgent.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new ApologistAgent.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 503:
+                    throw new ApologistAgent.ServiceUnavailableError(
+                        _response.error.body as unknown,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.ApologistAgentError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/channels/{channelId}/manychat",
         );
     }
 
