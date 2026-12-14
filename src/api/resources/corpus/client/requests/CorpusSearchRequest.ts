@@ -18,10 +18,19 @@ export namespace CorpusSearchRequest {
         model?: (string | null) | undefined;
         ids?: (number[] | null) | undefined;
         types?: (string[] | null) | undefined;
-        languages?: (string[] | null) | undefined;
+        /** Language codes or language ids. A numeric string is a code. */
+        languages?: (Filters.Languages.Item[] | null) | undefined;
         collection_ids?: (number[] | null) | undefined;
         contributor_ids?: (number[] | null) | undefined;
         category_ids?: (number[] | null) | undefined;
         classification_ids?: (number[] | null) | undefined;
+    }
+
+    export namespace Filters {
+        export type Languages = Languages.Item[];
+
+        export namespace Languages {
+            export type Item = string | number;
+        }
     }
 }

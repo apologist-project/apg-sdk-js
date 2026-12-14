@@ -23,6 +23,8 @@ export interface ChatCompletionRequest {
     /** Output-token cap for this request. An API key may set this above the agent's Max Output Tokens. The value cannot exceed the model's maximum. Requests without an API key keep the agent's Max Output Tokens. */
     max_completion_tokens?: number | null;
     max_tokens?: number | null;
+    /** Retrieval-source cap for this request. Replaces the responder's Max Sources. 0 includes no sources, including sources carried forward from earlier turns. Omit this field to keep the responder setting. */
+    num_sources?: number | null;
     /** Chat messages in OpenAI format. Required when `prompt` is omitted. */
     messages?: ApologistAgent.ChatMessage[] | null;
     metadata?: ChatCompletionRequest.Metadata | null;
@@ -57,8 +59,8 @@ export namespace ChatCompletionRequest {
     export interface Metadata {
         anonymous?: (boolean | null) | undefined;
         conversation?: (string | null) | undefined;
-        /** ISO language code for this turn, or `auto` to detect from the prompt. */
-        language?: (string | null) | undefined;
+        /** A 2-letter code, a 3-letter code, a locale, `auto`, or a language id. A numeric string is a code. The response language is the 3-letter code. */
+        language?: (Metadata.Language | null) | undefined;
         max_memories?: (number | null) | undefined;
         parent_url?: (string | null) | undefined;
         parent_host?: (string | null) | undefined;
@@ -67,15 +69,28 @@ export namespace ChatCompletionRequest {
         /** Acquisition / campaign referral code stored on the user first-write-wins. Empty values are ignored; an existing user referral_code is never overwritten. The Agent UI maps ?ref=, then ?referral_code=, then ?utm_campaign= into this field. */
         referral_code?: (string | null) | undefined;
         shared_prompt?: (number | null) | undefined;
+        /** Optional visitor-selected responder. Null and omitted values leave routing unchanged. Any other value is used only when that responder has an active, user-selectable routing rule on this agent. Otherwise the request is rejected with "The supplied metadata.responder_id is invalid." */
+        responder_id?: (number | null) | undefined;
         translation?: (string | null) | undefined;
         /** String key/value pairs substituted into `{key}` placeholders in the assembled system prompt. Never persisted; omitted from response metadata. Reserved system keys (language, bible, translation, passages, date/geo tokens) cannot be overridden. */
         variables?: (Record<string, string | null> | null) | undefined;
     }
 
+    export namespace Metadata {
+        /**
+         * A 2-letter code, a 3-letter code, a locale, `auto`, or a language id. A numeric string is a code. The response language is the 3-letter code.
+         */
+        export type Language = string | number;
+    }
+
     export const ReasoningEffort = {
+        None: "none",
+        Minimal: "minimal",
         Low: "low",
         Medium: "medium",
         High: "high",
+        Xhigh: "xhigh",
+        Max: "max",
     } as const;
     export type ReasoningEffort = (typeof ReasoningEffort)[keyof typeof ReasoningEffort];
     export const Verbosity = {

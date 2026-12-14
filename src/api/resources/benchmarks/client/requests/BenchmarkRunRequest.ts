@@ -35,9 +35,13 @@ export namespace BenchmarkRunRequest {
      */
     export type Content = string | null | (string | ApologistAgent.ChatMessage)[] | null;
     export const ReasoningEffort = {
+        None: "none",
+        Minimal: "minimal",
         Low: "low",
         Medium: "medium",
         High: "high",
+        Xhigh: "xhigh",
+        Max: "max",
     } as const;
     export type ReasoningEffort = (typeof ReasoningEffort)[keyof typeof ReasoningEffort];
     export const Verbosity = {
