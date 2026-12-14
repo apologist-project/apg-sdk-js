@@ -46,13 +46,13 @@ import type * as ApologistAgent from "../../../../index.js";
  *         id: 42,
  *         status: "open",
  *         account: {
- *             id: 7
- *         },
- *         meta: {
- *             assignee_type: "User",
- *             sender: {
- *                 id: 55,
- *                 name: "Pat"
+ *             id: 7,
+ *             meta: {
+ *                 "assignee_type": "User",
+ *                 "sender": {
+ *                     "id": 55,
+ *                     "name": "Pat"
+ *                 }
  *             }
  *         }
  *     }
